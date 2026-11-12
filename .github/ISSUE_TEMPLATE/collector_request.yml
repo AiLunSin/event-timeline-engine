@@ -1,0 +1,53 @@
+name: Collector request
+description: Propose a new public data source adapter.
+title: "[Collector]: "
+labels: ["collector"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source name
+      placeholder: "Example: bilibili ranking"
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: Public endpoint or page
+      description: Provide the URL you intend to use.
+      placeholder: "https://example.com/public/list"
+    validations:
+      required: true
+  - type: textarea
+    id: fields
+    attributes:
+      label: Available fields
+      description: Title, URL, published time, rank, label, or other public fields.
+    validations:
+      required: true
+  - type: textarea
+    id: access
+    attributes:
+      label: Access and compliance
+      description: |
+        Does the source require login, cookies, a captcha, or a paid API?
+        What does robots.txt say? What rate limit is appropriate?
+    validations:
+      required: true
+  - type: textarea
+    id: fixtures
+    attributes:
+      label: Sample response
+      description: Paste a redacted sample or describe how a fixture can be captured.
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The source is public and does not require bypassing login or captcha.
+          required: true
+        - label: The proposed collector can respect robots.txt and a low request rate.
+          required: true
