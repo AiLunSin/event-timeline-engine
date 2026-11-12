@@ -1,16 +1,66 @@
 services:
+  init:
+    build: .
+    command:
+      - python
+      - -c
+      - "from chronicle.storage import db; db.connect().close()"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - chronicle-data:/app/data
+    restart: "no"
+
   api:
     build: .
     command: chronicle-api
-    ports: ["127.0.0.1:8000:8000"]
-    volumes: ["chronicle-data:/app/data"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - chronicle-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
   collector:
     build: .
     command: chronicle-collector
-    volumes: ["chronicle-data:/app/data"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - chronicle-data:/app/data
+    restart: unless-stopped
+
   scheduler:
     build: .
     command: chronicle-scheduler
-    volumes: ["chronicle-data:/app/data"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - chronicle-data:/app/data
+    restart: unless-stopped
+
 volumes:
   chronicle-data:

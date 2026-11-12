@@ -92,6 +92,14 @@ class Settings(BaseSettings):
     summary_max_sentences: int = 3
     summary_detail_sentences: int = 5
 
+    # Optional OpenAI-compatible LLM summary
+    llm_enabled: bool = False
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = "gpt-4o-mini"
+    llm_api_key: str = ""
+    llm_timeout: int = Field(default=20, ge=1)
+    llm_max_input_chars: int = Field(default=12000, ge=1000)
+
     # Logging
     log_level: str = "INFO"
     log_format: Literal["text", "json"] = "text"

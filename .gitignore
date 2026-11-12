@@ -60,3 +60,11 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local bootstrap and test artifacts
+.baseline/
+.deps/
+.wheelhouse/
+.pip-test/
+.tmp/
+.acl-recovery/
