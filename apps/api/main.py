@@ -10,7 +10,7 @@ from chronicle import __version__
 from chronicle.config import settings
 from chronicle.logging import ErrorCategory, get_logger, log_exception
 from chronicle.storage import db
-from chronicle.timeline.summarize import summarize
+from chronicle.timeline.summarize import summarize_event
 from collectors.registry import build_default_registry
 
 logger = get_logger(__name__)
@@ -304,7 +304,9 @@ def events(
             ]
             if not matching:
                 continue
-            summary = summarize(docs, max_sentences=settings.summary_max_sentences)
+            summary = summarize_event(
+                docs, max_sentences=settings.summary_max_sentences
+            )
             out.append(
                 {
                     "cluster_id": cid,
@@ -349,7 +351,9 @@ def event(cluster_id: str) -> EventDetail:
         if not docs:
             raise HTTPException(status_code=404, detail="Cluster not found")
 
-        summary = summarize(docs, max_sentences=settings.summary_detail_sentences)
+        summary = summarize_event(
+            docs, max_sentences=settings.summary_detail_sentences
+        )
         logger.info("Returned cluster %s with %s docs", cluster_id, len(docs))
 
         normalized_docs = [EventDoc(**doc) for doc in docs]
