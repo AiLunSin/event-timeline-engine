@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
+
+import httpx
 
 from chronicle.config import Settings
 from chronicle.storage import db
+from collectors.baidu import BaiduHotCollector
 from collectors.base import BaseCollector, RawDocument
 from collectors.errors import RobotsDeniedError
 from collectors.registry import CollectorRegistry
+from collectors.rss import RSSCollector
 from collectors.runner import CollectorRunner
 
 
@@ -275,3 +280,62 @@ def test_runner_timeout_marks_error(temp_db, test_settings) -> None:
 
     assert result.status == "error"
     assert "timed out" in (result.error or "")
+
+
+def test_runner_stores_two_rss_feeds_and_hot_search(temp_db) -> None:
+    fixtures = Path(__file__).parent / "collectors" / "fixtures"
+    rss2 = (fixtures / "rss_rss2.xml").read_bytes()
+    atom = (fixtures / "rss_atom.xml").read_bytes()
+    baidu = json.loads((fixtures / "baidu_hot.json").read_text(encoding="utf-8"))
+    allow_robots = "User-agent: *\nAllow: /\n"
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "rss.example.com":
+            return httpx.Response(200, content=rss2)
+        if request.url.host == "atom.example.org":
+            return httpx.Response(200, content=atom)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(200, text=allow_robots)
+        if request.url.path == "/api/board":
+            return httpx.Response(200, json=baidu)
+        return httpx.Response(404)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    settings = make_settings(
+        rss_feeds=["https://rss.example.com/feed", "https://atom.example.org/feed"],
+        rss_fetch_fulltext=False,
+        rss_max_retries=0,
+        baidu_hot_url="https://hot.example.com/api/board",
+        baidu_hot_enabled=True,
+        baidu_hot_max_retries=0,
+    )
+    rss = RSSCollector(settings, client=client)
+    hot = BaiduHotCollector(settings, client=client)
+    runner = CollectorRunner(
+        settings,
+        CollectorRegistry(),
+        collectors=[rss, hot],
+        clock=lambda: 1000,
+    )
+
+    results = runner.run_once()
+
+    assert [result.source for result in results] == ["baidu_hot", "rss"]
+    assert all(result.status == "ok" for result in results)
+    assert sum(result.docs_stored for result in results) == 6
+
+    conn = db.connect()
+    rows = conn.execute(
+        "SELECT source, COUNT(*) AS n FROM docs GROUP BY source ORDER BY source"
+    ).fetchall()
+    runs = db.get_source_runs(conn)
+    conn.close()
+
+    assert {row["source"] for row in rows} == {
+        "baidu_hot",
+        "rss:atom.example.org",
+        "rss:rss.example.com",
+    }
+    assert sum(row["n"] for row in rows) == 6
+    assert runs["rss"]["docs_stored"] == 4
+    assert runs["baidu_hot"]["docs_stored"] == 2
