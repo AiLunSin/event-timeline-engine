@@ -7,7 +7,7 @@
 | 项目代号 | EventTimelineEngine |
 | 仓库名 | `event-timeline-engine` |
 | 需求单版本 | v1.1 |
-| 文档状态 | 已确认（2026-11-12），按 T0 到 T11 执行 |
+| 文档状态 | 已实现（2026-11-12），待外部 Docker 与 CI 验证 |
 | 基线项目 | Chronicle (`dukeblue1994-glitch/chronicle`) |
 | 基线版本 | 0.2.0，main 分支 tree `3ff37b2a597d865dff027dc019f77d08ac78911e` |
 | 默认技术栈 | Python 3.11+、FastAPI、SQLite、Sentence-Transformers、MinHash LSH、HDBSCAN、Docker Compose、pytest、GitHub Actions |

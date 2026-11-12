@@ -6,14 +6,14 @@
 | --- | --- |
 | 需求单 | 已完成，`docs/requirements.md` v1.1 |
 | 技术方案 | 已完成，`docs/technical-design.md` v1.0 |
-| 代码实现 | 未开始 |
-| 基线导入 | 已完成（路径 B 重建），原测试 71 passed |
+| 代码实现 | 已完成（T2 到 T11） |
+| 基线导入 | 已完成（路径 B 重建），原测试通过 |
 | 决策 | D-01、D-02、D-04 已确认；D-02 实际采用降级路径 B |
-| 测试 | T0 基线测试已运行，71 passed |
-| Docker 验证 | 未开始，本机无 Docker CLI |
-| GitHub 远程操作 | 由人类执行，D-04 已确认 |
+| 测试 | 153 passed，覆盖率 80% |
+| Docker 验证 | 配置已完成，本机无 Docker CLI，待外部验证 |
+| GitHub 远程操作 | 待人类执行，D-04 已确认 |
 
-T1 已完成，代码实现尚未开始。当前等待人类执行 T0 的基线克隆。
+T0 到 T11 已完成本地实现与验证。剩余事项是 Docker 实际启动、GitHub Actions 运行与 `v0.1.0` tag 确认，详见 `docs/final-report.md`。
 
 ---
 
@@ -26,7 +26,7 @@ T1 已完成，代码实现尚未开始。当前等待人类执行 T0 的基线�
 | D-04 | GitHub 远程 | 人类 Fork、推送、运行 Actions、打 tag | 已确认（2026-11-12） |
 | D-05 | v0.1.0 tag | MVP 验收通过后再打 | 待验收时确认 |
 
-T0 已完成，当前无阻塞项。下一步进入 T2 采集器接口与注册表。
+T0 到 T11 已完成。当前进入外部验证与上架阶段，本地无阻塞项。
 
 ---
 
@@ -88,7 +88,7 @@ T0 已完成，当前无阻塞项。下一步进入 T2 采集器接口与注册�
 
 **下一步**
 
-- 等待人类完成 T0 基线克隆，然后开始 T0。
+- T1 已完成，文档已随实现同步更新；进入外部验证阶段。
 
 ---
 
@@ -628,51 +628,51 @@ chore: prepare v0.1.0 release
 
 ### 8.1 功能
 
-- [ ] `docker compose up` 启动 API、采集器、调度器
-- [ ] `GET /health` 返回服务与数据库状态
-- [ ] `GET /sources` 返回采集器与最近状态
-- [ ] 2 个 RSS + 1 个热搜 fixture 能采集入库
-- [ ] `GET /events` 至少一个事件簇
-- [ ] `GET /events/{id}/timeline` 按时间升序
-- [ ] 多源同一事件进入同一簇
-- [ ] 近重复文档保留在时间线
+- [ ] `docker compose up` 启动 API、采集器、调度器（外部验证）
+- [x] `GET /health` 返回服务与数据库状态
+- [x] `GET /sources` 返回采集器与最近状态
+- [x] 2 个 RSS + 1 个热搜 fixture 能采集入库
+- [x] `GET /events` 至少一个事件簇
+- [x] `GET /events/{id}/timeline` 按时间升序
+- [x] 多源同一事件进入同一簇
+- [x] 近重复文档保留在时间线
 
 ### 8.2 测试与质量
 
-- [ ] 原有 Chronicle 测试通过
-- [ ] 新增采集器 mock 测试通过
-- [ ] ruff 通过
-- [ ] black 通过
-- [ ] mypy 通过
-- [ ] CI 配置完整
+- [x] 原有 Chronicle 测试通过
+- [x] 新增采集器 mock 测试通过
+- [x] ruff 通过
+- [x] black 通过
+- [x] mypy 通过
+- [x] CI 配置完整
 - [ ] CI 在 GitHub Actions 通过（外部依赖）
 
 ### 8.3 开源与安全
 
-- [ ] README 完整
-- [ ] LICENSE 保留上游版权
-- [ ] CONTRIBUTING 完整
-- [ ] CODE_OF_CONDUCT 存在
-- [ ] SECURITY 存在
-- [ ] Issue/PR 模板存在
-- [ ] `.env.example` 存在
-- [ ] `.gitignore` 忽略 `.env`、数据库、缓存
-- [ ] 无密钥
-- [ ] 无大文件
-- [ ] 无 `.env` 被跟踪
+- [x] README 完整
+- [x] LICENSE 保留上游版权
+- [x] CONTRIBUTING 完整
+- [x] CODE_OF_CONDUCT 存在
+- [x] SECURITY 存在
+- [x] Issue/PR 模板存在
+- [x] `.env.example` 存在
+- [x] `.gitignore` 忽略 `.env`、数据库、缓存
+- [x] 无密钥
+- [x] 无大文件
+- [x] 无 `.env` 被跟踪
 
 ### 8.4 交付
 
-- [ ] 最终报告完成
-- [ ] 验收对照表完成
-- [ ] 未完成项与风险列出
+- [x] 最终报告完成
+- [x] 验收对照表完成
+- [x] 未完成项与风险列出
 - [ ] 人类确认后打 `v0.1.0` tag
 
 ---
 
 ## 9. 当前下一步
 
-1. T0 已完成：基线 71 passed，demo 12 documents / 3 events，commit `3f6a901`。
-2. 进入 T2：实现 `RawDocument`、`BaseCollector`、registry 与单元测试。
-3. T2 通过后依次执行 T3 到 T7、T9 到 T11；T8 可在 T6 后并行或延后。
-4. GitHub 远程操作与 CI 证据仍由人类在推送后执行。
+1. T0 到 T11 已完成：153 passed，覆盖率 80%，基线 commit `3f6a901`。
+2. 在 Docker 主机执行 `docker compose up --build`，验证 `/health`、`/events` 与数据卷。
+3. 推送 `main` 到 GitHub，确认 Actions 全绿；如实际 owner 不同，先更新 README、pyproject 与 Issue 模板中的 URL。
+4. 验收通过后由人类确认并推送 `v0.1.0` tag。
