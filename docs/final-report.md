@@ -17,7 +17,7 @@ EventTimelineEngine v0.1.0 MVP 已在本地完成实现、测试与文档。核�
 | 基线获取 | 降级路径 B：按 GitHub 文件重建，不保留上游逐条提交历史 |
 | 基线 commit | `3f6a901 chore: import Chronicle 0.2.0 baseline` |
 | Python | 3.13.9（目标 3.11+） |
-| 测试数量 | 153 passed |
+| 测试数量 | 154 passed |
 | 覆盖率 | 80% |
 | 质量检查 | Ruff、Black、mypy 全部通过 |
 | License | MIT，保留上游版权并新增项目版权 |
@@ -60,7 +60,7 @@ EventTimelineEngine v0.1.0 MVP 已在本地完成实现、测试与文档。核�
 | DoD-2 | 至少 2 个 RSS 源 + 1 个平台热搜源可采集入库 | 离线通过，实时待验证 | RSS 与百度 fixture 测试、runner 入库测试通过；未做实时网络冒烟 |
 | DoD-3 | `/events` 至少一个事件簇；`/timeline` 按时间排序 | 通过 | API 测试、多源流水线测试、时间线排序测试通过 |
 | DoD-4 | 同一事件多源报道进入同一簇 | 通过 | `tests/test_multisource_pipeline.py`，2 个 RSS 与百度文档形成多源簇 |
-| DoD-5 | 原测试通过；新增采集器有 mock 测试 | 通过 | 153 passed，原 8 个测试文件全部保留 |
+| DoD-5 | 原测试通过；新增采集器有 mock 测试 | 通过 | 154 passed，原 8 个测试文件全部保留 |
 | DoD-6 | GitHub Actions CI 通过 | 待外部验证 | workflow 已准备；需要人类推送后在 GitHub 运行 |
 | DoD-7 | README 包含定位、架构、快速开始、配置、API、扩展、合规 | 通过 | README 与 `docs/` 完整 |
 | DoD-8 | 无密钥、无 `.env`、无大文件；治理文件齐全 | 通过 | `scripts/check_secrets.py` 通过；文件清单完整 |
@@ -80,7 +80,7 @@ python -m pytest -q -p no:cacheprovider --basetemp=.tmp\pytest-base-final
 结果：
 
 ```text
-153 passed, 67 warnings in 2.60s
+154 passed, 81 warnings in 2.74s
 TOTAL coverage: 80%
 ```
 

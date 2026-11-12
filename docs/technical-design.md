@@ -2174,4 +2174,4 @@ curl -s "http://127.0.0.1:8000/events/ev-abc123/timeline"
 5. Docker、配置、CI、文档、开源治理文件均有明确落点。
 6. 外部依赖与合规冲突被显式列出，不通过伪造数据绕过。
 
-D-01、D-02、D-04 已于 2026-11-12 确认。T0 按路径 B 完成基线重建，T2 到 T11 已完成并验证 153 个测试；外部 Docker 与 GitHub Actions 验证仍待执行，详见 `docs/final-report.md`。
+D-01、D-02、D-04 已于 2026-11-12 确认。T0 按路径 B 完成基线重建，T2 到 T11 已完成并验证 154 个测试；外部 Docker 与 GitHub Actions 验证仍待执行，详见 `docs/final-report.md`。

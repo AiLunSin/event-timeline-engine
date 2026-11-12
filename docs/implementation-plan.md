@@ -9,7 +9,7 @@
 | 代码实现 | 已完成（T2 到 T11） |
 | 基线导入 | 已完成（路径 B 重建），原测试通过 |
 | 决策 | D-01、D-02、D-04 已确认；D-02 实际采用降级路径 B |
-| 测试 | 153 passed，覆盖率 80% |
+| 测试 | 154 passed，覆盖率 80% |
 | Docker 验证 | 配置已完成，本机无 Docker CLI，待外部验证 |
 | GitHub 远程操作 | 待人类执行，D-04 已确认 |
 
@@ -672,7 +672,7 @@ chore: prepare v0.1.0 release
 
 ## 9. 当前下一步
 
-1. T0 到 T11 已完成：153 passed，覆盖率 80%，基线 commit `3f6a901`。
+1. T0 到 T11 已完成：154 passed，覆盖率 80%，基线 commit `3f6a901`。
 2. 在 Docker 主机执行 `docker compose up --build`，验证 `/health`、`/events` 与数据卷。
 3. 推送 `main` 到 GitHub，确认 Actions 全绿；如实际 owner 不同，先更新 README、pyproject 与 Issue 模板中的 URL。
 4. 验收通过后由人类确认并推送 `v0.1.0` tag。
