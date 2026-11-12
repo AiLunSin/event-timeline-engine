@@ -346,7 +346,7 @@ class BaseCollector(ABC):
     source_name: ClassVar[str]
     kind: ClassVar[Literal["hot", "rss", "other"]] = "other"
     priority: ClassVar[int] = 50
-    min_interval: ClassVar[int] = 300
+    min_interval: int = 300
     experimental: ClassVar[bool] = False
 
     def __init__(self, settings: Settings) -> None:
@@ -1168,9 +1168,11 @@ HTTP 状态码保持 200，供存活探针区分“进程活着但数据库坏�
 | `CHRONICLE_RSS_MAX_ITEMS_PER_FEED` | int | `20` | 每 feed 条数上限 |
 | `CHRONICLE_RSS_FETCH_FULLTEXT` | bool | `true` | 是否抓正文 |
 | `CHRONICLE_RSS_FULLTEXT_TIMEOUT` | int | `10` | 单篇正文超时 |
+| `CHRONICLE_RSS_FULLTEXT_MIN_CHARS` | int | `500` | 低于该长度才抓全文 |
 | `CHRONICLE_RSS_MAX_CONTENT_CHARS` | int | `20000` | 正文截断 |
 | `CHRONICLE_RSS_MIN_INTERVAL` | int | `300` | 最小采集间隔 |
 | `CHRONICLE_RSS_USER_AGENT` | str | 项目 UA | 请求 UA |
+| `CHRONICLE_HOT_USER_AGENT` | str | 项目 UA | 热搜请求 UA |
 | `CHRONICLE_BAIDU_HOT_ENABLED` | bool | `true` | 百度热搜开关 |
 | `CHRONICLE_BAIDU_HOT_LIMIT` | int | `30` | 榜单条数 |
 | `CHRONICLE_BAIDU_HOT_TIMEOUT` | int | `15` | 请求超时 |
@@ -1178,6 +1180,8 @@ HTTP 状态码保持 200，供存活探针区分“进程活着但数据库坏�
 | `CHRONICLE_BAIDU_HOT_MIN_INTERVAL` | int | `300` | 最小采集间隔 |
 | `CHRONICLE_WEIBO_HOT_ENABLED` | bool | `false` | 微博实验性开关 |
 | `CHRONICLE_WEIBO_HOT_LIMIT` | int | `30` | 微博条数 |
+| `CHRONICLE_WEIBO_HOT_TIMEOUT` | int | `15` | 请求超时 |
+| `CHRONICLE_WEIBO_HOT_MAX_RETRIES` | int | `2` | 重试次数 |
 | `CHRONICLE_WEIBO_HOT_MIN_INTERVAL` | int | `300` | 最小间隔 |
 | `CHRONICLE_LLM_ENABLED` | bool | `false` | LLM 摘要开关 |
 | `CHRONICLE_LLM_BASE_URL` | str | `https://api.openai.com/v1` | OpenAI 兼容端点 |
