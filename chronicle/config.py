@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     rss_max_content_chars: int = Field(default=20000, ge=1000)
     rss_min_interval: int = Field(default=300, ge=60)
     rss_user_agent: str = "EventTimelineEngine/0.1"
+    hot_user_agent: str = "EventTimelineEngine/0.1"
 
     # Baidu hot search
     baidu_hot_enabled: bool = True
@@ -65,6 +66,7 @@ class Settings(BaseSettings):
     weibo_hot_url: str = "https://weibo.com/ajax/side/hotSearch"
     weibo_hot_limit: int = Field(default=30, ge=1, le=100)
     weibo_hot_timeout: int = Field(default=15, ge=1)
+    weibo_hot_max_retries: int = Field(default=2, ge=0, le=5)
     weibo_hot_min_interval: int = Field(default=300, ge=60)
 
     # Clustering

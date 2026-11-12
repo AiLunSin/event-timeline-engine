@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "data": {
+    "cards": [
+      {
+        "content": [
+          {
+            "content": [
+              {
+                "word": "示例热搜一",
+                "url": "https://www.baidu.com/s?wd=example-one",
+                "index": 1,
+                "hotTag": "1",
+                "labelTagName": "热"
+              },
+              {
+                "word": "示例热搜二",
+                "index": 2,
+                "hotTag": "0"
+              },
+              {
+                "word": "",
+                "index": 3
+              },
+              {
+                "not_word": "ignored"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

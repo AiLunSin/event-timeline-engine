@@ -1,0 +1,22 @@
+{
+  "ok": 1,
+  "data": {
+    "realtime": [
+      {
+        "word": "微博示例一",
+        "note": "微博示例一说明",
+        "num": 12345,
+        "label_name": "热"
+      },
+      {
+        "word": "微博示例二",
+        "note": "",
+        "num": 6789
+      },
+      {
+        "word": "",
+        "note": "ignored"
+      }
+    ]
+  }
+}

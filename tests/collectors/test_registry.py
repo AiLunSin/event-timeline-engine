@@ -6,7 +6,7 @@ import pytest
 
 from chronicle.config import Settings
 from collectors.base import BaseCollector
-from collectors.registry import CollectorRegistry
+from collectors.registry import CollectorRegistry, build_default_registry
 
 
 class RegisteredCollector(BaseCollector):
@@ -92,3 +92,21 @@ def test_add_warning_truncates_long_messages(test_settings: Settings) -> None:
     collector.add_warning("x" * 1000)
     assert len(collector.last_warnings) == 1
     assert len(collector.last_warnings[0]) == 300
+
+
+def test_default_registry_registers_builtins(test_settings: Settings) -> None:
+    registry = build_default_registry()
+    assert registry.names() == ("rss", "baidu_hot", "weibo_hot")
+
+    collectors = registry.build_all(test_settings)
+    assert [collector.source_name for collector in collectors] == [
+        "baidu_hot",
+        "weibo_hot",
+        "rss",
+    ]
+
+    by_name = {collector.source_name: collector for collector in collectors}
+    assert by_name["baidu_hot"].enabled is True
+    assert by_name["weibo_hot"].enabled is False
+    assert by_name["rss"].enabled is False
+
