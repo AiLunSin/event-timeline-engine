@@ -38,7 +38,7 @@ def extract_text(html: str) -> str:
         doc = Document(html)
         content = doc.summary()
         soup = BeautifulSoup(content, "lxml")
-        return soup.get_text(" ", strip=True)
+        return str(soup.get_text(" ", strip=True))
     except Exception as exc:
         log_with_context(
             logger,
@@ -48,7 +48,7 @@ def extract_text(html: str) -> str:
         )
         try:
             soup = BeautifulSoup(html, "lxml")
-            return soup.get_text(" ", strip=True)
+            return str(soup.get_text(" ", strip=True))
         except Exception as fallback_exc:
             log_with_context(
                 logger,

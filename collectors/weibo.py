@@ -137,7 +137,9 @@ class WeiboHotCollector(BaseCollector):
             url = f"https://s.weibo.com/weibo?q=%23{quote(word)}%23"
         content = note or f"{word}。微博热搜第 {rank} 名"
         date_bucket = self._now().strftime("%Y-%m-%d")
-        digest = hashlib.sha256(f"{word}\n{date_bucket}".encode("utf-8")).hexdigest()[:20]
+        digest = hashlib.sha256(f"{word}\n{date_bucket}".encode("utf-8")).hexdigest()[
+            :20
+        ]
         return RawDocument(
             title=word,
             url=url,

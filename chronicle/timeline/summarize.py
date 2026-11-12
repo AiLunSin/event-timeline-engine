@@ -85,7 +85,8 @@ def _summarize_with_llm(
         response = http_client.post(url, json=payload, headers=headers)
         response.raise_for_status()
         data = response.json()
-        content = data["choices"][0]["message"]["content"].strip()
+        raw_content = data["choices"][0]["message"]["content"]
+        content = str(raw_content).strip() if raw_content is not None else ""
     finally:
         if owned:
             http_client.close()

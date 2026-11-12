@@ -134,7 +134,9 @@ class BaiduHotCollector(BaseCollector):
         if label:
             content += f"，标签：{label}"
         date_bucket = self._now().strftime("%Y-%m-%d")
-        digest = hashlib.sha256(f"{word}\n{date_bucket}".encode("utf-8")).hexdigest()[:20]
+        digest = hashlib.sha256(f"{word}\n{date_bucket}".encode("utf-8")).hexdigest()[
+            :20
+        ]
         return RawDocument(
             title=word,
             url=url,

@@ -109,4 +109,3 @@ def test_default_registry_registers_builtins(test_settings: Settings) -> None:
     assert by_name["baidu_hot"].enabled is True
     assert by_name["weibo_hot"].enabled is False
     assert by_name["rss"].enabled is False
-

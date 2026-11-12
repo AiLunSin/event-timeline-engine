@@ -60,10 +60,8 @@ dev = [
     "pytest-cov>=4.1.0",
     "pytest-asyncio>=0.21.0",
     "black==26.5.1",
-    "ruff==0.16.10",
-    "mypy==2.4.0",
-    "types-beautifulsoup4>=4.12.0",
-    "types-requests>=2.31.0",
+    "ruff==0.9.9",
+    "mypy==2.4.1",
 ]
 
 [project.urls]
@@ -132,6 +130,7 @@ module = [
     "sentence_transformers.*",
     "readability.*",
     "feedparser.*",
+    "bs4.*",
 ]
 ignore_missing_imports = true
 

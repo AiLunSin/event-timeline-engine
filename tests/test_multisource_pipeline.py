@@ -5,7 +5,6 @@ from __future__ import annotations
 import sys
 
 import numpy as np
-import pytest
 
 from chronicle.cluster import pipeline
 from chronicle.storage import db

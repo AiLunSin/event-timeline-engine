@@ -209,9 +209,7 @@ class TestDatabase:
             ).fetchall()
         }
         assert "source_runs" in tables
-        columns = {
-            row[1] for row in conn.execute("PRAGMA table_info(docs)").fetchall()
-        }
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(docs)").fetchall()}
         assert "raw_meta" in columns
         conn.close()
 
@@ -220,9 +218,7 @@ class TestDatabase:
         conn = db.connect()
         doc = {**sample_docs[0], "raw_meta": {"rank": 1, "label": "热"}}
         doc_id = db.insert_doc(conn, doc)
-        row = conn.execute(
-            "SELECT raw_meta FROM docs WHERE id=?", (doc_id,)
-        ).fetchone()
+        row = conn.execute("SELECT raw_meta FROM docs WHERE id=?", (doc_id,)).fetchone()
         assert json.loads(row["raw_meta"]) == {"rank": 1, "label": "热"}
         conn.close()
 

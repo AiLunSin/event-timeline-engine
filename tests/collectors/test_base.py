@@ -47,7 +47,12 @@ def test_explicit_external_id_is_preserved() -> None:
 
 @pytest.mark.parametrize(
     "url",
-    ["ftp://example.com/file", "example.com/news", "/relative/path", "javascript:alert(1)"],
+    [
+        "ftp://example.com/file",
+        "example.com/news",
+        "/relative/path",
+        "javascript:alert(1)",
+    ],
 )
 def test_url_must_be_absolute_http(url: str) -> None:
     with pytest.raises(ValidationError):
@@ -95,14 +100,11 @@ def test_raw_meta_must_be_json_serializable() -> None:
 
 def test_canonicalize_url_removes_tracking_fragment_and_default_port() -> None:
     assert (
-        canonicalize_url(
-            "HTTPS://Example.COM:443/a/b/?utm_source=x&b=2&a=1#comments"
-        )
+        canonicalize_url("HTTPS://Example.COM:443/a/b/?utm_source=x&b=2&a=1#comments")
         == "https://example.com/a/b?a=1&b=2"
     )
     assert (
-        canonicalize_url("http://example.com:80/x?from=news")
-        == "http://example.com/x"
+        canonicalize_url("http://example.com:80/x?from=news") == "http://example.com/x"
     )
     assert canonicalize_url("https://example.com") == "https://example.com/"
 

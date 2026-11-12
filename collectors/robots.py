@@ -34,6 +34,8 @@ class RobotsPolicy:
             return True
         if decision is False:
             return False
+        if decision is True:
+            return True
         return decision.can_fetch(self._user_agent, url)
 
     def _load(self, robots_url: str) -> RobotFileParser | bool | None:

@@ -351,9 +351,7 @@ def event(cluster_id: str) -> EventDetail:
         if not docs:
             raise HTTPException(status_code=404, detail="Cluster not found")
 
-        summary = summarize_event(
-            docs, max_sentences=settings.summary_detail_sentences
-        )
+        summary = summarize_event(docs, max_sentences=settings.summary_detail_sentences)
         logger.info("Returned cluster %s with %s docs", cluster_id, len(docs))
 
         normalized_docs = [EventDoc(**doc) for doc in docs]

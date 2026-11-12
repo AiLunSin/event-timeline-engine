@@ -26,7 +26,9 @@ class RSSCollector(BaseCollector):
     priority = 20
     description = "RSS and Atom feeds"
 
-    def __init__(self, settings: Settings, *, client: httpx.Client | None = None) -> None:
+    def __init__(
+        self, settings: Settings, *, client: httpx.Client | None = None
+    ) -> None:
         super().__init__(settings)
         self.feeds = [feed.strip() for feed in settings.rss_feeds if feed.strip()]
         self.enabled = settings.rss_enabled and bool(self.feeds)
@@ -81,7 +83,9 @@ class RSSCollector(BaseCollector):
         parsed = feedparser.parse(response.content)
         entries = parsed.entries[: self.settings.rss_max_items_per_feed]
         if parsed.bozo and not entries:
-            raise CollectorError(f"invalid feed: {parsed.get('bozo_exception', 'unknown')}")
+            raise CollectorError(
+                f"invalid feed: {parsed.get('bozo_exception', 'unknown')}"
+            )
 
         feed_title = str(parsed.feed.get("title") or "").strip()
         host = urlsplit(feed_url).netloc.lower() or "unknown"
@@ -147,9 +151,7 @@ class RSSCollector(BaseCollector):
             raw_meta=raw_meta,
         )
 
-    def _get_with_retries(
-        self, client: httpx.Client, url: str
-    ) -> httpx.Response:
+    def _get_with_retries(self, client: httpx.Client, url: str) -> httpx.Response:
         attempts = self.settings.rss_max_retries + 1
         last_error: Exception | None = None
         for attempt in range(attempts):
@@ -165,7 +167,9 @@ class RSSCollector(BaseCollector):
                 if attempt + 1 >= attempts:
                     break
                 _sleep_before_retry(attempt, None)
-        raise CollectorError(f"request failed after {attempts} attempt(s): {last_error}")
+        raise CollectorError(
+            f"request failed after {attempts} attempt(s): {last_error}"
+        )
 
     def _fetch_article_text(self, client: httpx.Client, url: str) -> str:
         try:
@@ -178,7 +182,9 @@ class RSSCollector(BaseCollector):
             summary = Document(response.text).summary()
             return _plain_text(summary)[: self.settings.rss_max_content_chars]
         except Exception as exc:
-            self.add_warning(f"readability failed for {url}: {type(exc).__name__}: {exc}")
+            self.add_warning(
+                f"readability failed for {url}: {type(exc).__name__}: {exc}"
+            )
             return _plain_text(response.text)[: self.settings.rss_max_content_chars]
 
 
@@ -194,7 +200,7 @@ def _sleep_before_retry(attempt: int, response: httpx.Response | None) -> None:
 def _plain_text(value: str) -> str:
     if not value:
         return ""
-    return BeautifulSoup(value, "lxml").get_text(" ", strip=True)
+    return str(BeautifulSoup(value, "lxml").get_text(" ", strip=True))
 
 
 def _entry_content(entry: dict) -> str:
@@ -214,6 +220,14 @@ def _entry_datetime(entry: dict) -> datetime | None:
     if not parsed:
         return None
     try:
-        return datetime(*parsed[:6], tzinfo=timezone.utc)
+        return datetime(
+            parsed[0],
+            parsed[1],
+            parsed[2],
+            parsed[3],
+            parsed[4],
+            parsed[5],
+            tzinfo=timezone.utc,
+        )
     except (TypeError, ValueError):
         return None

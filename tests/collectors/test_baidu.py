@@ -157,4 +157,6 @@ def test_unavailable_robots_allows_with_warning() -> None:
     documents = collector.fetch()
 
     assert len(documents) == 2
-    assert any("robots.txt unavailable" in warning for warning in collector.last_warnings)
+    assert any(
+        "robots.txt unavailable" in warning for warning in collector.last_warnings
+    )

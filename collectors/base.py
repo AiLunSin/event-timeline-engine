@@ -136,7 +136,7 @@ class BaseCollector(ABC):
     source_name: ClassVar[str]
     kind: ClassVar[Literal["hot", "rss", "other"]] = "other"
     priority: ClassVar[int] = 50
-    min_interval: ClassVar[int] = 300
+    min_interval: int = 300
     experimental: ClassVar[bool] = False
     description: ClassVar[str] = ""
 

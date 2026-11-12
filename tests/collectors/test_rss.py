@@ -61,7 +61,11 @@ def test_parses_rss_and_atom_feeds() -> None:
         "rss:rss.example.com",
         "rss:atom.example.org",
     }
-    first = next(document for document in documents if document.title == "Acme launches X1 device")
+    first = next(
+        document
+        for document in documents
+        if document.title == "Acme launches X1 device"
+    )
     assert first.url == "https://example.com/x1?utm_source=rss"
     assert first.external_id == "example-x1"
     assert first.published_at is not None

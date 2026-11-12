@@ -151,4 +151,3 @@ class TestCJKTokenization:
         )
         assert representatives[0] == representatives[1]
         assert representatives[2] != representatives[0]
-

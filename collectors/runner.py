@@ -86,8 +86,7 @@ class CollectorRunner:
                     logger.info(
                         "Collector cycle complete: %s",
                         ", ".join(
-                            f"{result.source}={result.status}"
-                            for result in results
+                            f"{result.source}={result.status}" for result in results
                         ),
                     )
             except Exception as exc:
@@ -124,7 +123,9 @@ class CollectorRunner:
         warnings = [warning[:300] for warning in collector.last_warnings]
         stored = 0
         if status == "ok":
-            stored = self._store_documents(conn, collector, documents, started_at, warnings)
+            stored = self._store_documents(
+                conn, collector, documents, started_at, warnings
+            )
             if warnings and stored > 0:
                 status = "partial"
             elif warnings and stored == 0:
@@ -221,9 +222,7 @@ class CollectorRunner:
             executor.shutdown(wait=False, cancel_futures=True)
 
     @staticmethod
-    def _is_due(
-        collector: BaseCollector, previous: dict | None, now: int
-    ) -> bool:
+    def _is_due(collector: BaseCollector, previous: dict | None, now: int) -> bool:
         if previous is None:
             return True
         last_started = previous.get("last_started_at")
@@ -240,7 +239,4 @@ class CollectorRunner:
         last_finished = previous.get("last_finished_at")
         if last_finished is None:
             return False
-        return (
-            now - int(last_finished)
-            < self.settings.collector_failure_cooldown
-        )
+        return now - int(last_finished) < self.settings.collector_failure_cooldown

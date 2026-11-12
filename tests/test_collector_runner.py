@@ -24,7 +24,9 @@ def make_settings(**overrides) -> Settings:
     return Settings(_env_file=None, **values)
 
 
-def make_document(source: str = "rss:example.com", external_id: str = "1") -> RawDocument:
+def make_document(
+    source: str = "rss:example.com", external_id: str = "1"
+) -> RawDocument:
     return RawDocument(
         title=f"Document {external_id}",
         url=f"https://example.com/{external_id}",

@@ -119,9 +119,7 @@ def _migrate_to_v3(conn: sqlite3.Connection) -> None:
 
 
 def _migrate_to_v4(conn: sqlite3.Connection) -> None:
-    columns = {
-        row[1] for row in conn.execute("PRAGMA table_info(docs)").fetchall()
-    }
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(docs)").fetchall()}
     if "raw_meta" not in columns:
         conn.execute("ALTER TABLE docs ADD COLUMN raw_meta TEXT")
     conn.execute(
@@ -383,12 +381,8 @@ def get_source_runs(conn: sqlite3.Connection) -> Dict[str, Dict[str, Any]]:
     return {row["source"]: _source_run_row(row) for row in rows}
 
 
-def get_source_run(
-    conn: sqlite3.Connection, source: str
-) -> Dict[str, Any] | None:
-    row = conn.execute(
-        "SELECT * FROM source_runs WHERE source=?", (source,)
-    ).fetchone()
+def get_source_run(conn: sqlite3.Connection, source: str) -> Dict[str, Any] | None:
+    row = conn.execute("SELECT * FROM source_runs WHERE source=?", (source,)).fetchone()
     return _source_run_row(row) if row is not None else None
 
 
