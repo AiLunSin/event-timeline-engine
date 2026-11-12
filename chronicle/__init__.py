@@ -1,6 +1,6 @@
-"""Chronicle - Intelligent event detection and clustering system."""
+"""EventTimelineEngine core, based on the Chronicle event clustering library."""
 
-__version__ = "0.2.0"
+__version__ = "0.1.0"
 
 from chronicle.cluster.algos import cluster_embeddings, deduplicate
 from chronicle.nlp.embedding import encode
