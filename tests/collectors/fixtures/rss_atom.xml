@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Atom Feed</title>
+  <link href="https://atom.example.org/"/>
+  <id>urn:example:feed</id>
+  <updated>2026-11-12T12:00:00Z</updated>
+  <entry>
+    <title>Acme X1 review</title>
+    <link href="https://atom.example.org/x1-review"/>
+    <id>urn:example:entry:x1-review</id>
+    <updated>2026-11-12T12:00:00Z</updated>
+    <summary>A review of the Acme X1 sensor and its battery life.</summary>
+  </entry>
+  <entry>
+    <title>Ocean research expedition returns</title>
+    <link href="https://atom.example.org/ocean"/>
+    <id>urn:example:entry:ocean</id>
+    <updated>2026-11-12T13:00:00Z</updated>
+    <summary>Researchers measured coral reef recovery.</summary>
+  </entry>
+</feed>

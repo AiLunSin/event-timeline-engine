@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Tech Feed</title>
+    <link>https://example.com</link>
+    <description>Fictional feed used by tests.</description>
+    <item>
+      <title>Acme launches X1 device</title>
+      <link>https://example.com/x1?utm_source=rss</link>
+      <guid isPermaLink="false">example-x1</guid>
+      <pubDate>Wed, 12 Nov 2026 10:00:00 GMT</pubDate>
+      <description>Acme announced the X1 device, a battery powered sensor.</description>
+    </item>
+    <item>
+      <title>Acme X1 sensor goes on sale</title>
+      <link>https://example.com/x1-sale</link>
+      <guid isPermaLink="false">example-x1-sale</guid>
+      <pubDate>Wed, 12 Nov 2026 11:00:00 GMT</pubDate>
+      <description>The X1 sensor from Acme is available now.</description>
+    </item>
+  </channel>
+</rss>
