@@ -14,8 +14,8 @@ class Settings(BaseSettings):
     """Application settings with environment variable support."""
 
     # Application
-    app_name: str = "Chronicle"
-    app_version: str = "0.2.0"
+    app_name: str = "EventTimelineEngine"
+    app_version: str = "0.1.0"
     environment: Literal["development", "production", "testing"] = "production"
     debug: bool = False
 
@@ -29,14 +29,43 @@ class Settings(BaseSettings):
     db_path: str = "data/chronicle.db"
 
     # Collector
-    collector_interval: int = 60  # seconds between HN fetches
-    collector_story_limit: int = 60  # number of stories to fetch
+    collector_interval: int = 60  # seconds between collector loop iterations
+    collector_story_limit: int = 60  # legacy Hacker News story limit
     collector_timeout: int = 20  # HTTP timeout in seconds
     collector_max_story_errors: int = 15  # max story errors before ending a cycle
     collector_max_consecutive_failures: int = (
         3  # consecutive failed cycles before cooldown
     )
     collector_failure_cooldown: int = 120  # seconds to wait after repeated failures
+    collector_run_timeout: int = 120  # runner-level timeout per collector
+
+    # RSS collector
+    rss_enabled: bool = True
+    rss_feeds: list[str] = Field(default_factory=list)
+    rss_timeout: int = Field(default=15, ge=1)
+    rss_max_retries: int = Field(default=2, ge=0, le=5)
+    rss_max_items_per_feed: int = Field(default=20, ge=1, le=200)
+    rss_fetch_fulltext: bool = True
+    rss_fulltext_timeout: int = Field(default=10, ge=1)
+    rss_fulltext_min_chars: int = Field(default=500, ge=0)
+    rss_max_content_chars: int = Field(default=20000, ge=1000)
+    rss_min_interval: int = Field(default=300, ge=60)
+    rss_user_agent: str = "EventTimelineEngine/0.1"
+
+    # Baidu hot search
+    baidu_hot_enabled: bool = True
+    baidu_hot_url: str = "https://top.baidu.com/api/board?platform=wise&tab=realtime"
+    baidu_hot_limit: int = Field(default=30, ge=1, le=100)
+    baidu_hot_timeout: int = Field(default=15, ge=1)
+    baidu_hot_max_retries: int = Field(default=2, ge=0, le=5)
+    baidu_hot_min_interval: int = Field(default=300, ge=60)
+
+    # Weibo hot search (experimental, disabled by default)
+    weibo_hot_enabled: bool = False
+    weibo_hot_url: str = "https://weibo.com/ajax/side/hotSearch"
+    weibo_hot_limit: int = Field(default=30, ge=1, le=100)
+    weibo_hot_timeout: int = Field(default=15, ge=1)
+    weibo_hot_min_interval: int = Field(default=300, ge=60)
 
     # Clustering
     cluster_batch_size: int = Field(
