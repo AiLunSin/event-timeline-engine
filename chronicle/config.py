@@ -37,7 +37,7 @@ class Settings(BaseSettings):
         3  # consecutive failed cycles before cooldown
     )
     collector_failure_cooldown: int = 120  # seconds to wait after repeated failures
-    collector_run_timeout: int = 120  # runner-level timeout per collector
+    collector_run_timeout: float = 120  # runner-level timeout per collector
 
     # RSS collector
     rss_enabled: bool = True

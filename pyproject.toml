@@ -73,7 +73,8 @@ Issues = "https://github.com/AiLunSin/event-timeline-engine/issues"
 
 [project.scripts]
 chronicle = "chronicle.cli:main"
-chronicle-collector = "apps.collector.run:main"
+chronicle-collector = "apps.collector.service:main"
+chronicle-collector-hn = "apps.collector.run:main"
 chronicle-api = "apps.api.main:main"
 chronicle-cluster = "chronicle.cluster.pipeline:main"
 chronicle-scheduler = "apps.scheduler.run:main"

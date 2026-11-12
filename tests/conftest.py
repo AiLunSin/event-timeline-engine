@@ -5,6 +5,14 @@ import tempfile
 
 import pytest
 
+from chronicle.config import Settings
+
+
+@pytest.fixture
+def test_settings() -> Settings:
+    """Settings isolated from a developer's .env file."""
+    return Settings(_env_file=None)
+
 
 @pytest.fixture
 def temp_db():

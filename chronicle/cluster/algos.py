@@ -1,12 +1,34 @@
 from __future__ import annotations
 
 import logging
+import re
 from typing import List, Tuple, cast
 
 import numpy as np
 from datasketch import MinHash, MinHashLSH
 
 logger = logging.getLogger(__name__)
+_CJK_PATTERN = re.compile(r"[\u3400-\u9fff]")
+
+
+def is_cjk_heavy(text: str, threshold: float = 0.2) -> bool:
+    """Return True when a meaningful share of characters are CJK."""
+    chars = [char for char in text if not char.isspace()]
+    if not chars:
+        return False
+    cjk = sum(1 for char in chars if _CJK_PATTERN.match(char))
+    return cjk / len(chars) >= threshold
+
+
+def tokenize_for_minhash(text: str) -> List[str]:
+    """Tokenize English by words and CJK by character trigrams."""
+    lowered = text.lower()
+    if not is_cjk_heavy(lowered):
+        return lowered.split()
+    chars = [char for char in lowered if not char.isspace()]
+    if len(chars) <= 3:
+        return chars
+    return ["".join(chars[index : index + 3]) for index in range(len(chars) - 2)]
 
 
 def _shingles(s: str, k: int = 4) -> List[str]:
@@ -16,7 +38,7 @@ def _shingles(s: str, k: int = 4) -> List[str]:
 
 def minhash_signature(s: str, num_perm: int = 128) -> MinHash:
     mh = MinHash(num_perm=num_perm)
-    for token in sorted(set(s.lower().split()) or {""}):
+    for token in sorted(set(tokenize_for_minhash(s)) or {""}):
         mh.update(token.encode("utf8"))
     return mh
 
@@ -35,7 +57,7 @@ def deduplicate(
         # Very high thresholds and short signatures can select only one band.
         # Use two bands for candidate retrieval; exact overlap still decides matches.
         lsh = MinHashLSH(num_perm=num_perm, params=(2, num_perm // 2))
-    tokens = [set(title.lower().split()) for title in titles]
+    tokens = [set(tokenize_for_minhash(title)) for title in titles]
     representatives: List[int] = []
     for i, title in enumerate(titles):
         if not tokens[i]:

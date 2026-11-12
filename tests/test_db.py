@@ -1,5 +1,7 @@
 """Tests for database operations."""
 
+import json
+
 from chronicle.storage import db
 
 
@@ -194,4 +196,62 @@ class TestDatabase:
         conn = db.connect()
         docs = db.get_cluster_docs(conn, "nonexistent-cluster")
         assert docs == []
+        conn.close()
+
+    def test_schema_v4_adds_raw_meta_and_source_runs(self, temp_db):
+        """Test the schema v4 additions."""
+        conn = db.connect()
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+        tables = {
+            row[0]
+            for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        assert "source_runs" in tables
+        columns = {
+            row[1] for row in conn.execute("PRAGMA table_info(docs)").fetchall()
+        }
+        assert "raw_meta" in columns
+        conn.close()
+
+    def test_insert_doc_persists_raw_meta(self, temp_db, sample_docs):
+        """Test raw_meta round-trips through SQLite."""
+        conn = db.connect()
+        doc = {**sample_docs[0], "raw_meta": {"rank": 1, "label": "热"}}
+        doc_id = db.insert_doc(conn, doc)
+        row = conn.execute(
+            "SELECT raw_meta FROM docs WHERE id=?", (doc_id,)
+        ).fetchone()
+        assert json.loads(row["raw_meta"]) == {"rank": 1, "label": "热"}
+        conn.close()
+
+    def test_source_run_upsert_and_read(self, temp_db):
+        """Test source run persistence and warning decoding."""
+        conn = db.connect()
+        run = {
+            "source": "rss",
+            "status": "partial",
+            "last_started_at": 100,
+            "last_finished_at": 102,
+            "last_success_at": 102,
+            "docs_fetched": 5,
+            "docs_stored": 3,
+            "duration_ms": 2000,
+            "warnings": ["one feed failed"],
+            "error": None,
+            "consecutive_failures": 0,
+        }
+        db.upsert_source_run(conn, run)
+        stored = db.get_source_run(conn, "rss")
+        assert stored is not None
+        assert stored["status"] == "partial"
+        assert stored["warnings"] == ["one feed failed"]
+        assert stored["docs_stored"] == 3
+
+        run["status"] = "ok"
+        run["warnings"] = []
+        db.upsert_source_run(conn, run)
+        assert db.get_source_run(conn, "rss")["status"] == "ok"
+        assert len(db.get_source_runs(conn)) == 1
         conn.close()

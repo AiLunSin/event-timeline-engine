@@ -43,16 +43,20 @@ def run_batch() -> int:
             threshold=settings.dedup_threshold,
             num_perm=settings.dedup_num_perm,
         )
-        keep_idx = {r for i, r in enumerate(rep) if i == r}
-        filtered = [docs[i] for i in range(len(docs)) if i in keep_idx]
+        members: dict[int, list[int]] = {}
+        for index, representative in enumerate(rep):
+            members.setdefault(representative, []).append(index)
 
-        duplicates_removed = len(docs) - len(filtered)
-        if duplicates_removed > 0:
+        representative_indices = sorted(members)
+        filtered = [docs[index] for index in representative_indices]
+
+        duplicates_mapped = len(docs) - len(filtered)
+        if duplicates_mapped > 0:
             log_with_context(
                 logger,
                 "INFO",
-                "Removed near-duplicates",
-                duplicates_removed=duplicates_removed,
+                "Mapped near-duplicates to representative documents",
+                duplicates_mapped=duplicates_mapped,
             )
 
         if not filtered:
@@ -80,9 +84,15 @@ def run_batch() -> int:
         for idxs in clusters.values():
             cid = _cluster_id([int(filtered[j]["id"]) for j in idxs])
             for j in idxs:
-                doc_id = int(filtered[j]["id"])
-                score = float(probs[j])
-                assignments.append((doc_id, cid, score))
+                representative_index = representative_indices[j]
+                for document_index in members[representative_index]:
+                    assignments.append(
+                        (
+                            int(docs[document_index]["id"]),
+                            cid,
+                            float(probs[j]),
+                        )
+                    )
 
         db.replace_assignments(conn, [int(doc["id"]) for doc in docs], assignments)
 

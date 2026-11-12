@@ -6,7 +6,9 @@ from chronicle.cluster.algos import (
     _shingles,
     cluster_embeddings,
     deduplicate,
+    is_cjk_heavy,
     minhash_signature,
+    tokenize_for_minhash,
 )
 
 
@@ -124,3 +126,29 @@ class TestClustering:
         assert len(labels) == 20
         assert len(probs) == 20
         assert all(isinstance(label, (int, np.integer)) for label in labels)
+
+
+class TestCJKTokenization:
+    """Tests for Chinese title tokenization."""
+
+    def test_cjk_detection(self):
+        assert is_cjk_heavy("人工智能发布新模型") is True
+        assert is_cjk_heavy("machine learning model") is False
+
+    def test_cjk_tokenization_uses_multiple_tokens(self):
+        tokens = tokenize_for_minhash("人工智能发布新模型")
+        assert len(tokens) > 1
+        assert all(len(token) == 3 for token in tokens)
+
+    def test_cjk_near_duplicates_map_together(self):
+        representatives = deduplicate(
+            [
+                "人工智能发布新模型",
+                "人工智能发布新模型了",
+                "海洋研究船返回港口",
+            ],
+            threshold=0.5,
+        )
+        assert representatives[0] == representatives[1]
+        assert representatives[2] != representatives[0]
+

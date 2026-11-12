@@ -60,10 +60,23 @@ def _ensure_sbert():
 def _encode_tfidf(texts: List[str]) -> np.ndarray:
     from sklearn.feature_extraction.text import TfidfVectorizer
 
+    from chronicle.cluster.algos import is_cjk_heavy
+
     safe_texts = [(text or "").strip() for text in texts]
-    vectorizer = TfidfVectorizer(
-        max_features=4096, ngram_range=(1, 2), norm="l2", token_pattern=r"(?u)\b\w+\b"
-    )
+    if any(is_cjk_heavy(text) for text in safe_texts):
+        vectorizer = TfidfVectorizer(
+            analyzer="char_wb",
+            ngram_range=(2, 4),
+            max_features=8192,
+            norm="l2",
+        )
+    else:
+        vectorizer = TfidfVectorizer(
+            max_features=4096,
+            ngram_range=(1, 2),
+            norm="l2",
+            token_pattern=r"(?u)\b\w+\b",
+        )
     try:
         X = (
             vectorizer.fit_transform(safe_texts)

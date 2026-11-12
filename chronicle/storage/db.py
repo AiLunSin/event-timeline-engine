@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sqlite3
 import time
 from typing import Any, Dict, List
@@ -8,7 +9,7 @@ from chronicle.config import get_db_path
 from chronicle.logging import ErrorCategory, get_logger, log_exception
 
 logger = get_logger(__name__)
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 def _ensure_base_schema(conn: sqlite3.Connection) -> None:
@@ -117,6 +118,31 @@ def _migrate_to_v3(conn: sqlite3.Connection) -> None:
     _migrate_to_v1(conn)
 
 
+def _migrate_to_v4(conn: sqlite3.Connection) -> None:
+    columns = {
+        row[1] for row in conn.execute("PRAGMA table_info(docs)").fetchall()
+    }
+    if "raw_meta" not in columns:
+        conn.execute("ALTER TABLE docs ADD COLUMN raw_meta TEXT")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS source_runs ("
+        "source TEXT PRIMARY KEY,"
+        "status TEXT NOT NULL CHECK ("
+        "status IN ('ok','partial','error','blocked','skipped')"
+        "),"
+        "last_started_at INTEGER,"
+        "last_finished_at INTEGER,"
+        "last_success_at INTEGER,"
+        "docs_fetched INTEGER NOT NULL DEFAULT 0,"
+        "docs_stored INTEGER NOT NULL DEFAULT 0,"
+        "duration_ms INTEGER,"
+        "warnings TEXT,"
+        "error TEXT,"
+        "consecutive_failures INTEGER NOT NULL DEFAULT 0"
+        ")"
+    )
+
+
 def _ensure_schema(conn: sqlite3.Connection) -> None:
     current_version = conn.execute("PRAGMA user_version").fetchone()[0]
     if current_version > SCHEMA_VERSION:
@@ -131,6 +157,8 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
             _migrate_to_v2(conn)
         if current_version < 3:
             _migrate_to_v3(conn)
+        if current_version < 4:
+            _migrate_to_v4(conn)
         conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
 
 
@@ -161,18 +189,24 @@ def insert_doc(conn: sqlite3.Connection, doc: Dict[str, Any]) -> int:
     cur = conn.cursor()
     source = doc.get("source")
     external_id = doc.get("external_id")
+    raw_meta = doc.get("raw_meta")
+    raw_meta_json = (
+        json.dumps(raw_meta, ensure_ascii=False) if raw_meta is not None else None
+    )
 
     previous = conn.execute(
         "SELECT id, title, text FROM docs WHERE source=? AND external_id=?",
         (source, external_id),
     ).fetchone()
     cur.execute(
-        "INSERT INTO docs(source, external_id, title, url, text, ts) VALUES(?,?,?,?,?,?) "
+        "INSERT INTO docs(source, external_id, title, url, text, ts, raw_meta) "
+        "VALUES(?,?,?,?,?,?,?) "
         "ON CONFLICT(source, external_id) DO UPDATE SET "
         "title=excluded.title, "
         "url=excluded.url, "
         "text=excluded.text, "
-        "ts=excluded.ts",
+        "ts=excluded.ts, "
+        "raw_meta=excluded.raw_meta",
         (
             source,
             external_id,
@@ -180,6 +214,7 @@ def insert_doc(conn: sqlite3.Connection, doc: Dict[str, Any]) -> int:
             doc.get("url"),
             doc.get("text"),
             int(doc.get("ts", time.time())),
+            raw_meta_json,
         ),
     )
 
@@ -295,6 +330,67 @@ def replace_assignments(
                 for doc_id, cid, score in assignments
             ],
         )
+
+
+def upsert_source_run(conn: sqlite3.Connection, run: Dict[str, Any]) -> None:
+    warnings = run.get("warnings") or []
+    if not isinstance(warnings, list):
+        warnings = [str(warnings)]
+    conn.execute(
+        "INSERT INTO source_runs("
+        "source, status, last_started_at, last_finished_at, last_success_at, "
+        "docs_fetched, docs_stored, duration_ms, warnings, error, consecutive_failures"
+        ") VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+        "ON CONFLICT(source) DO UPDATE SET "
+        "status=excluded.status, "
+        "last_started_at=excluded.last_started_at, "
+        "last_finished_at=excluded.last_finished_at, "
+        "last_success_at=excluded.last_success_at, "
+        "docs_fetched=excluded.docs_fetched, "
+        "docs_stored=excluded.docs_stored, "
+        "duration_ms=excluded.duration_ms, "
+        "warnings=excluded.warnings, "
+        "error=excluded.error, "
+        "consecutive_failures=excluded.consecutive_failures",
+        (
+            run["source"],
+            run["status"],
+            run.get("last_started_at"),
+            run.get("last_finished_at"),
+            run.get("last_success_at"),
+            int(run.get("docs_fetched", 0)),
+            int(run.get("docs_stored", 0)),
+            run.get("duration_ms"),
+            json.dumps(warnings, ensure_ascii=False),
+            run.get("error"),
+            int(run.get("consecutive_failures", 0)),
+        ),
+    )
+    conn.commit()
+
+
+def get_source_runs(conn: sqlite3.Connection) -> Dict[str, Dict[str, Any]]:
+    rows = conn.execute("SELECT * FROM source_runs ORDER BY source").fetchall()
+    return {row["source"]: _source_run_row(row) for row in rows}
+
+
+def get_source_run(
+    conn: sqlite3.Connection, source: str
+) -> Dict[str, Any] | None:
+    row = conn.execute(
+        "SELECT * FROM source_runs WHERE source=?", (source,)
+    ).fetchone()
+    return _source_run_row(row) if row is not None else None
+
+
+def _source_run_row(row: sqlite3.Row) -> Dict[str, Any]:
+    data = dict(row)
+    warnings = data.get("warnings")
+    try:
+        data["warnings"] = json.loads(warnings) if warnings else []
+    except (TypeError, ValueError):
+        data["warnings"] = []
+    return data
 
 
 def get_stats(conn: sqlite3.Connection) -> Dict[str, Any]:

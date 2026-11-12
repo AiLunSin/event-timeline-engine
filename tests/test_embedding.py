@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from chronicle.config import settings
 from chronicle.nlp.embedding import encode
 
 
@@ -55,4 +56,19 @@ class TestEmbedding:
         sim_different = np.dot(embeddings[0], embeddings[2])
 
         # Similar texts should have higher similarity
+        assert sim_similar > sim_different
+
+    def test_cjk_similarity_uses_character_ngrams(self, monkeypatch):
+        """Test that Chinese near-duplicates are closer than unrelated text."""
+        monkeypatch.setattr(settings, "embedding_backend", "tfidf")
+        embeddings = encode(
+            [
+                "人工智能发布新模型",
+                "人工智能发布新模型了",
+                "海洋研究船返回港口",
+            ]
+        )
+
+        sim_similar = float(np.dot(embeddings[0], embeddings[1]))
+        sim_different = float(np.dot(embeddings[0], embeddings[2]))
         assert sim_similar > sim_different
