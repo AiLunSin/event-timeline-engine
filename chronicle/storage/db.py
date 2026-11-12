@@ -307,12 +307,21 @@ def get_clusters(conn: sqlite3.Connection) -> Dict[str, Dict[str, Any]]:
 def get_cluster_docs(conn: sqlite3.Connection, cluster_id: str) -> List[Dict[str, Any]]:
     cur = conn.cursor()
     cur.execute(
-        "SELECT d.id, d.source, d.title, d.url, d.text, d.ts, c.score "
+        "SELECT d.id, d.source, d.title, d.url, d.text, d.ts, d.raw_meta, c.score "
         "FROM clusters c JOIN docs d ON d.id = c.doc_id "
         "WHERE c.cluster_id=? ORDER BY d.ts DESC",
         (cluster_id,),
     )
-    return [dict(row) for row in cur.fetchall()]
+    documents: List[Dict[str, Any]] = []
+    for row in cur.fetchall():
+        document = dict(row)
+        raw_meta = document.get("raw_meta")
+        try:
+            document["raw_meta"] = json.loads(raw_meta) if raw_meta else None
+        except (TypeError, ValueError):
+            document["raw_meta"] = None
+        documents.append(document)
+    return documents
 
 
 def replace_assignments(

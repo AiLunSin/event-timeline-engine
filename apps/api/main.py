@@ -4,13 +4,14 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from chronicle import __version__
 from chronicle.config import settings
 from chronicle.logging import ErrorCategory, get_logger, log_exception
 from chronicle.storage import db
 from chronicle.timeline.summarize import summarize
+from collectors.registry import build_default_registry
 
 logger = get_logger(__name__)
 
@@ -19,6 +20,7 @@ class EndpointMap(BaseModel):
     health: str
     events: str
     event_detail: str
+    sources: str = "/sources"
     stats: str = "/stats"
     readiness: str = "/ready"
 
@@ -31,9 +33,49 @@ class RootResponse(BaseModel):
     endpoints: EndpointMap
 
 
+class DatabaseHealth(BaseModel):
+    ok: bool
+    schema_version: int | None = None
+
+
 class HealthResponse(BaseModel):
     ok: bool
+    status: Literal["ok", "degraded"]
     version: str
+    database: DatabaseHealth
+
+
+class ReadinessResponse(BaseModel):
+    ok: bool
+    version: str
+
+
+class SourceRunInfo(BaseModel):
+    status: str
+    last_started_at: int | None = None
+    last_finished_at: int | None = None
+    last_success_at: int | None = None
+    docs_fetched: int = 0
+    docs_stored: int = 0
+    duration_ms: int | None = None
+    warnings: list[str] = Field(default_factory=list)
+    error: str | None = None
+    consecutive_failures: int = 0
+
+
+class SourceInfo(BaseModel):
+    name: str
+    kind: str
+    priority: int
+    enabled: bool
+    experimental: bool
+    description: str
+    health: bool
+    last_run: SourceRunInfo | None = None
+
+
+class SourcesResponse(BaseModel):
+    collectors: list[SourceInfo]
 
 
 class EventSample(BaseModel):
@@ -60,6 +102,7 @@ class EventDoc(BaseModel):
     text: str | None
     ts: int
     score: float
+    raw_meta: dict[str, Any] | None = None
 
 
 class EventDetail(BaseModel):
@@ -109,8 +152,33 @@ def root() -> RootResponse:
 
 @app.get("/health", tags=["System"], response_model=HealthResponse)
 def health() -> HealthResponse:
-    """Health check endpoint."""
-    return HealthResponse(ok=True, version=__version__)
+    """Return process liveness plus database availability."""
+    try:
+        conn = db.connect()
+        try:
+            schema_version = conn.execute("PRAGMA user_version").fetchone()[0]
+            conn.execute("SELECT id FROM docs LIMIT 1").fetchall()
+        finally:
+            conn.close()
+    except Exception as exc:
+        log_exception(
+            logger,
+            ErrorCategory.DATABASE,
+            "Health check database failure",
+            exc,
+        )
+        return HealthResponse(
+            ok=False,
+            status="degraded",
+            version=__version__,
+            database=DatabaseHealth(ok=False),
+        )
+    return HealthResponse(
+        ok=True,
+        status="ok",
+        version=__version__,
+        database=DatabaseHealth(ok=True, schema_version=int(schema_version)),
+    )
 
 
 class CorpusStats(BaseModel):
@@ -123,8 +191,8 @@ class CorpusStats(BaseModel):
     schema_version: int
 
 
-@app.get("/ready", tags=["System"], response_model=HealthResponse)
-def ready() -> HealthResponse:
+@app.get("/ready", tags=["System"], response_model=ReadinessResponse)
+def ready() -> ReadinessResponse:
     """Check that the local database is available and its schema is usable."""
     try:
         conn = db.connect()
@@ -135,7 +203,48 @@ def ready() -> HealthResponse:
     except Exception as exc:
         log_exception(logger, ErrorCategory.DATABASE, "Readiness check failed", exc)
         raise HTTPException(status_code=503, detail="Database unavailable") from exc
-    return HealthResponse(ok=True, version=__version__)
+    return ReadinessResponse(ok=True, version=__version__)
+
+
+@app.get("/sources", tags=["System"], response_model=SourcesResponse)
+def sources() -> SourcesResponse:
+    """Return registered collectors and their latest run status."""
+    collectors = build_default_registry().build_all(settings)
+    try:
+        conn = db.connect()
+        try:
+            runs = db.get_source_runs(conn)
+        finally:
+            conn.close()
+    except Exception as exc:
+        log_exception(
+            logger,
+            ErrorCategory.DATABASE,
+            "Failed to read source run status",
+            exc,
+        )
+        runs = {}
+
+    out: list[SourceInfo] = []
+    for collector in collectors:
+        try:
+            healthy = collector.health_check()
+        except Exception:
+            healthy = False
+        run = runs.get(collector.source_name)
+        out.append(
+            SourceInfo(
+                name=collector.source_name,
+                kind=collector.kind,
+                priority=collector.priority,
+                enabled=collector.enabled,
+                experimental=collector.experimental,
+                description=collector.description,
+                health=healthy,
+                last_run=SourceRunInfo(**run) if run else None,
+            )
+        )
+    return SourcesResponse(collectors=out)
 
 
 @app.get("/stats", tags=["System"], response_model=CorpusStats)
