@@ -115,6 +115,30 @@ docker compose down
 docker compose down -v
 ```
 
+## 部署
+
+### Render（免费实例，一键）
+
+仓库内置 [`render.yaml`](./render.yaml) Blueprint：Render Dashboard → **New → Blueprint** → 选择本仓库 → **Apply** 即可。
+
+单容器内同时运行采集器、聚类调度与 API（见 [`deploy/entrypoint.sh`](./deploy/entrypoint.sh)），端口读取平台注入的 `$PORT`。
+
+**免费实例的限制，部署前请知悉**：
+
+- 15 分钟无流量后休眠，首次访问需 30–60 秒冷启动；
+- 文件系统临时，SQLite 数据在重启后清空（重新采集即可恢复）；
+- 采集间隔默认放慢到 300 秒，避免被外部站点限流。
+
+部署后访问 `https://<服务名>.onrender.com/docs` 查看交互式 API 文档。
+
+### Docker（自建）
+
+```bash
+docker build -t event-timeline-engine .
+docker run -p 8000:8000 event-timeline-engine            # 采集 + 调度 + API
+docker run -p 8000:8000 event-timeline-engine chronicle-api   # 只跑 API
+```
+
 ## 配置
 
 完整配置见 [`.env.example`](.env.example)。常用项：

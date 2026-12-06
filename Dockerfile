@@ -28,8 +28,15 @@ RUN addgroup --system etl \
 
 WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
-RUN mkdir -p /app/data && chown -R etl:etl /app/data
+COPY deploy/entrypoint.sh /usr/local/bin/etl-entrypoint.sh
+RUN mkdir -p /app/data \
+    && chown -R etl:etl /app/data \
+    && chmod 755 /usr/local/bin/etl-entrypoint.sh
 
 USER etl
 EXPOSE 8000
-CMD ["chronicle-api"]
+
+# 默认启动「采集 + 调度 + API」的单容器演示栈（读取 $PORT）。
+# docker-compose 通过各自的 command 覆盖，不受影响；
+# 只跑 API：docker run ... chronicle-api
+CMD ["sh", "/usr/local/bin/etl-entrypoint.sh"]

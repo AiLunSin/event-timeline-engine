@@ -1,0 +1,25 @@
+# Render Blueprint —— 一键部署 EventTimelineEngine 演示实例
+# 用法：Render Dashboard → New → Blueprint → 选择本仓库 → Apply
+# 免费实例会在 15 分钟无流量后休眠，首次访问需等约 30–60 秒冷启动。
+services:
+  - type: web
+    name: event-timeline-engine
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: CHRONICLE_ENVIRONMENT
+        value: production
+      - key: CHRONICLE_DEBUG
+        value: "false"
+      # 采集间隔放慢，避免免费实例被外部站点限流
+      - key: CHRONICLE_COLLECTOR_INTERVAL
+        value: "300"
+      - key: CHRONICLE_RSS_ENABLED
+        value: "true"
+      - key: CHRONICLE_RSS_FEEDS
+        value: '["https://www.36kr.com/feed","https://sspai.com/feed"]'
+      - key: CHRONICLE_RSS_MAX_ITEMS_PER_FEED
+        value: "20"
